@@ -35,10 +35,12 @@ button.pic{background:none;border:0;padding:0;margin:4px auto;width:auto;max-wid
 #clock{position:fixed;left:8px;top:8px;direction:ltr;background:#06140b;color:#ffd970;border:2px solid #c99b45;border-radius:10px;padding:1px 10px;font-weight:800;z-index:3}#mic{top:46px!important}
 #box{background:#fdf3dc radial-gradient(circle at 50% 50%,#c99b4522 30%,transparent 32%) 0 0/28px 28px!important;border:4px double #c99b45!important;outline-color:#0e4f86!important;border-radius:22px!important;box-shadow:0 12px 40px #0008}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.tiles button{margin:0;padding:8px 4px;display:flex;flex-direction:column;align-items:center;font-size:14px;border-radius:16px}.tiles small{font-size:11px;opacity:.8;min-height:1em}
+#ask{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:var(--card);border:3px solid #c99b45;border-radius:14px;padding:8px 14px;text-align:center;z-index:6;width:max-content;max-width:94vw}#ask div{display:flex;gap:6px}#ask button{margin:4px 0;padding:6px 14px}#buy{display:none!important}
 </style></head><body>
 <div id="hud"></div><div id="cash">00 DA</div><div id="clock">☀️ 08:00</div><a id="ig" href="https://instagram.com/younes.user4567" target="_blank" rel="noopener">📷 @younes.user4567</a><div id="dot"></div><div id="tip" hidden></div><div id="tray"></div>
 <img id="money" hidden alt="" style="position:fixed;right:16px;bottom:100px;max-width:40vw"><input type="file" id="song" accept="audio/*" hidden><div id="pad"><span></span><button data-k="KeyW">▲</button><span></span><button data-k="KeyA">◀</button><button data-k="KeyS">▼</button><button data-k="KeyD">▶</button></div><div id="acts"><button id="bp">☰</button><button id="bq">رجّع</button><button id="bg">القراج</button></div><div id="rot">دوّر التيليفون بالعرض ↻</div>
 <button id="mic" hidden style="position:fixed;left:8px;top:8px;width:auto;margin:0;padding:4px 10px;z-index:6">🎙️ ميكرو</button><audio id="voice" autoplay></audio><div id="yt" hidden><iframe id="ytf" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" title="YouTube"></iframe></div>
+<div id="ask" hidden><b>العامل: زيدلي في الراتب يا شيخ</b><div><button data-r="100">+100 دج</button><button data-r="200">+200 دج</button><button data-r="0">لا</button></div></div><button id="buy" hidden></button>
 <div id="ov"><div id="box"></div></div>
 <script src="three.min.js"></script>
 <script src="GLTFLoader.js"></script><script src="peerjs.min.js"></script>
@@ -46,15 +48,17 @@ button.pic{background:none;border:0;padding:0;margin:4px auto;width:auto;max-wid
 <script src="assets1.js"></script>
 <script src="assets2.js"></script>
 <script src="assets3.js"></script>
+<script src="assets4.js"></script>
+<script>const FULL=false;</script>
 <script>
 const TOUCH=matchMedia('(pointer:coarse)').matches;if(TOUCH)document.body.classList.add('touch');
 const $=id=>document.getElementById(id),T=THREE,rnd=(a,b)=>a+Math.random()*(b-a);
 const NAME={p:'كسرة عادية',c:'كسرة بالفرماج',t:'كسرة بالتون',v:'كسرة بالطرشي والطماطيش',l:'كاس لبن',s:'قارورة شربات',g:'قرنطيطة',kt:'صينية القرنطيطة'},
 PRICE={p:50,c:60,t:60,v:60,l:30,s:60,g:40},K=['p','c','t','v'],ING={chick:'دقيق الحمص',bread:'خبز',flour:'فرينة',semoule:'سميد',oil:'زيت',c:'جبن',t:'تون',tomato:'طماطم',onion:'بصل',pepper:'فلفل'},REC={p:[],c:['c'],t:['t'],v:['tomato','onion','pepper']},need=k=>['flour','semoule','oil',...REC[k]];
-const fresh=()=>({cash:500,total:0,day:1,st:{p:6,c:3,t:3,v:3,l:12,s:8,g:8},ing:{chick:2,bread:12,flour:10,semoule:10,oil:40,c:6,t:5,tomato:8,onion:8,pepper:8},vol:.6,hq:TOUCH?0:1,work:{},board:[],name:'',dur:2,run:1});
-let S=fresh();try{Object.assign(S,JSON.parse(localStorage.getItem('kesra5'))||{})}catch(e){}
-let save=()=>{try{localStorage.setItem('kesra5',JSON.stringify(S))}catch(e){}};
-const blank=()=>({rev:0,angry:0,lost:0,spent:0,served:0,p:0,c:0,t:0,v:0,l:0,s:0,g:0});
+let fresh=()=>({cash:500,total:0,day:1,st:{p:6,c:3,t:3,v:3,l:12,s:8,g:8},ing:{chick:2,bread:12,flour:10,semoule:10,oil:40,c:6,t:5,tomato:8,onion:8,pepper:8},vol:.6,hq:TOUCH?0:1,work:{},board:[],name:'',dur:2,run:1});
+let S=fresh();try{Object.assign(S,JSON.parse(localStorage.getItem((FULL?'kesraFull':'kesra6')))||{})}catch(e){}
+let save=()=>{try{localStorage.setItem((FULL?'kesraFull':'kesra6'),JSON.stringify(S))}catch(e){}};
+const blank=()=>({rev:0,angry:0,lost:0,spent:0,served:0,p:0,c:0,t:0,v:0,l:0,s:0,g:0,pz:0,om:0,so:0,wa:0,co:0});
 let day=blank(),open=false,paused=true,tray={},hold=null,oven=null,cust=[],spawn=3,dayT=120,msgT=0,msg='';
 
 /* renderer */
@@ -134,7 +138,7 @@ zone(prop('shelf',1.3,1.6,.55,-3.12,0,.4,Math.PI/2),shop,'E: المخزن');labe
 scene.add(cam);const hand=new T.Group();hand.position.set(.28,-.38,-.75);hand.scale.setScalar(.7);cam.add(hand);
 const models=[];window.createImageBitmap=undefined;
 for(const i in CH)new T.GLTFLoader().parse(Uint8Array.from(atob(CH[i]),c=>c.charCodeAt(0)).buffer,'',g=>{const m=g.scene;let min=1e9,max=-1e9,clips=null;m.updateMatrixWorld(true);m.traverse(o=>{if(o.isBone){const y=o.getWorldPosition(new T.Vector3()).y;min=Math.min(min,y);max=Math.max(max,y)}if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
-if(g.animations.length){clips={};g.animations.forEach(a=>clips[a.name]=a);const hip=n=>clips[n]&&clips[n].tracks.find(t=>t.name.endsWith('Hips.quaternion'));const base=hip('sit');if(base){const q=base.values.slice(0,4);['sit','sittalk','drink'].forEach(n=>{const t=hip(n);if(t)for(let j=0;j<t.values.length;j++)t.values[j]=q[j%4]})}}else{const b=new T.Box3().setFromObject(m);min=b.min.y;max=b.max.y}models.push({i:+i,m,clips,min:clips?0:min,h:max-min})},e=>console.error(e));
+if(g.animations.length){clips={};g.animations.forEach(a=>clips[a.name]=a);if(clips.type&&clips.talk){const low=t=>/Hips|UpLeg|Leg\.|Foot|Toe/.test(t.name);clips.type=new T.AnimationClip('type',-1,clips.type.tracks.filter(t=>!low(t)).concat(clips.talk.tracks.filter(low)))};const hip=n=>clips[n]&&clips[n].tracks.find(t=>t.name.endsWith('Hips.quaternion'));const base=hip('sit');if(base){const q=base.values.slice(0,4);['sit','sittalk','drink'].forEach(n=>{const t=hip(n);if(t)for(let j=0;j<t.values.length;j++)t.values[j]=q[j%4]})}}else{const b=new T.Box3().setFromObject(m);min=b.min.y;max=b.max.y}models.push({i:+i,m,clips,min:clips?0:min,h:max-min})},e=>console.error(e));
 /* trash bin */
 const bin=prop('bin',.55,.95,.6,-2.95,0,3.0,.8);
 zone(bin,()=>trash(),'E: الزبالة');function trash(){if(!hold&&!held.length)return say('يديك فارغين');if(hold)dough.visible=false;hold=null;held=[];showHand();thud(400,.25);say('رميتها')}solid(-2.95,3.0,.6,.6);label('الزبالة',-2.9,1.25,2.95,.3);
@@ -163,7 +167,7 @@ const endT=facT.clone();endT.needsUpdate=true;endT.repeat.x=3;still(box(13,7,1,m
 for(let z=-8;z>-28;z-=6)for(const x of[-2.9,2.9]){still(cyl(.04,.06,2.6,'#2c3a33',x,1.3,z));still(mesh(new T.SphereGeometry(.16,12,12),mat('#fff3cf',{emissive:'#8a7a40'}),x,2.7,z))}
 const SEATS=[[-2.75,-2.45,.9],[-1.95,-2.95,.3],[2.75,-2.45,-.9],[1.95,-2.95,-.3]];
 SEATS.forEach(([x,z,r],i)=>prop(i%2?'chair2':'chair',.55,.85,.55,x,0,z,r));
-prop('wtab',.95,1.35,.6,2.75,0,-3.0);zone(prop('crt',.95,.75,.5,2.75,1.35,-3.0),()=>ytMenu(),'E: التلفزيون');
+const tvG=[prop('wtab',.95,1.35,.6,2.75,0,-3.0),prop('crt',.95,.75,.5,2.75,1.35,-3.0)];zone(tvG[1],()=>ytMenu(),'E: التلفزيون');
 /* second table: bread, karantika, glass, oil */
 prop('island',1.7,.9,.7,-2.65,0,1.9,Math.PI/2);solid(-2.65,1.9,.7,1.7);
 const KT2=tl(UI.karan),BT=tl(UI.bread),kmat=mat('#fff',{map:KT2}),kside=mat('#e8c46a'),dark=mat('#26272a',{metalness:.5,roughness:.5});
@@ -217,7 +221,7 @@ const voice={};let music,beat=0,mine,talkAt=0;
 const decode=(a,f)=>AC.decodeAudioData(a,f,()=>say('الملف الصوتي ما تقراش'));
 function tone(h,v,d){const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(music);o.start(t);o.stop(t+d)}
 function tune(){if(!radioOn||mine||paused)return;const m=[0,1,4,5,4,1,0,null,5,7,8,7,5,4,1,0],n=m[beat%16];if(n!=null){const h=293.7*2**(n/12);tone(h,.12,.3);setTimeout(()=>tone(h,.06,.2),140)}if(beat%4==0)tone(90,.3,.2);if(beat%4==2)tone(190,.1,.08);beat++}
-function talk(k){const now=k[0]=='!';if(now)k=k.slice(1);if(!voice[k])return;if(now){const q=AC.createBufferSource();q.buffer=voice[k];q.connect(master);return q.start()}const n=AC.createBufferSource();n.buffer=voice[k];n.connect(master);talkAt=Math.max(AC.currentTime,talkAt);n.start(talkAt);talkAt+=n.buffer.duration+.3}
+function talk(k){if(!k)return;const now=k[0]=='!';if(now)k=k.slice(1);if(!voice[k])return;if(now){const q=AC.createBufferSource();q.buffer=voice[k];q.connect(master);return q.start()}const n=AC.createBufferSource();n.buffer=voice[k];n.connect(master);talkAt=Math.max(AC.currentTime,talkAt);n.start(talkAt);talkAt+=n.buffer.duration+.3}
 const idb=f=>{try{const r=indexedDB.open('kesra',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>f(r.result.transaction('s','readwrite').objectStore('s'))}catch(e){}};
 function playFile(f,on){f.arrayBuffer().then(a=>decode(a,b=>{if(mine)mine.stop();mine=AC.createBufferSource();mine.buffer=b;mine.loop=true;mine.connect(music);mine.start();if(on){radioOn=true;say('الغنية راهي تخدم')}}))}
 $('song').onchange=e=>{const f=e.target.files[0];if(!f)return;audio();idb(st=>st.put(f,'song'));playFile(f,true)};
@@ -245,7 +249,7 @@ if(!burnt&&(hold||held.length))return say('فرغ يديك (Q ولا الزبا�
 const SPOTS=[-1.1,0,1.1],coins=[];let rush=false,phase=15;
 function addCustomer(){const i=SPOTS.findIndex((_,i)=>!cust.some(c=>c.slot==i));if(i<0||!models.length)return;
 if(cust.length>5)return;const src=pickA(models.filter(m=>m.i<5));const ch=makeChar(src.i,rnd(1.65,1.8));const sx=Math.random()<.5?-1.8:1.8;ch.g.position.set(sx,0,-10);const{g,m}=ch;src.vip=src.i==3;
-const vip=!!src.vip,want={},pool=vip?['p','c','t','v','s','s']:['p','p','c','t','v','l','s','g','g'];for(let j=Math.random()<.65?1:2;j--;){const k=pool[Math.random()*pool.length|0];want[k]=(want[k]||0)+1}
+const vip=!!src.vip,want={},pool=vip?['p','c','t','v','s','s']:['p','p','c','t','v','l','s','g','g'];for(let j=Math.random()<.65?1:2;j--;){const k=pickA((vip?pool:pool.concat(['pz','pz','om','so','wa','co'])).filter(avail));want[k]=(want[k]||0)+1}
 const c=Object.assign(ch,{id:++nid,sc:1.72,want,sum:Object.keys(want).reduce((a,k)=>a+want[k]*PRICE[k],0),slot:i,path:[[sx,-5.5],[0,-4.4],[0,-3.2],[SPOTS[i],-1]],state:'in',pat:40,thief:!vip&&Math.random()<.1,vip});
 c.tag=label('',0,2.08,0,.5,g);c.tag.visible=false;zone(g,()=>arm&&arm!='broom'?throwAt(c):serve(c),'E: مدلو');cust.push(c)}
 const order=c=>Object.keys(c.want).filter(k=>c.want[k]).map(k=>c.want[k]+' × '+NAME[k]).join('\n');
@@ -292,15 +296,15 @@ function lock(){if(TOUCH)return;try{const p=R.domElement.requestPointerLock();p&
 function close(){$('ov').hidden=true;paused=false;lock()}
 const LIST={chick:[4,150,'1 كغ'],bread:[10,100,'10 خبزات'],flour:[10,60,'1 كغ'],semoule:[10,110,'1 كغ'],oil:[40,220,'2 لتر'],c:[8,120,'علبة'],t:[4,150,'علبة'],tomato:[10,100,'1 كغ'],onion:[10,100,'1 كغ'],pepper:[10,100,'1 كغ'],l:[8,160,'قرعة'],s:[1,40,'قرعة']};
 function shop(){const list=LIST;
-menu('المخزن: '+S.cash+' دج',[],'<div class="grid">'+Object.entries(list).map(([k,[n,p,u]])=>`<button data-i="${k}" ${S.cash<p?'disabled':''}><img src="${UI['i_'+k]||(k=='bread'?UI.bread:UI.i_flour)}" alt=""><b>${ING[k]||(k=='l'?'لبن':'شربات')}</b><span>${u}: ${p} دج</span><small>عندك ${ING[k]?S.ing[k]:S.st[k]}</small></button>`).join('')+'</div>');
+menu('المخزن: '+S.cash+' دج',[],'<div class="grid">'+Object.entries(list).filter(([k])=>avail(k)).map(([k,[n,p,u]])=>`<button data-i="${k}" ${S.cash<p?'disabled':''}><img src="${UI['i_'+k]||(k=='bread'?UI.bread:k=='so'||k=='wa'||k=='co'?UI.sharbat:UI.i_flour)}" alt=""><b>${ING[k]||NAME[k]}</b><span>${u}: ${p} دج</span><small>عندك ${ING[k]?S.ing[k]:S.st[k]}</small></button>`).join('')+'</div>');
 for(const e of $('box').querySelectorAll('[data-i]'))e.onclick=()=>{buy(e.dataset.i);const t=$('box').scrollTop;shop();$('box').scrollTop=t}}
 function buy(k){const[n,p]=LIST[k];if(S.cash<p)return;S.cash-=p;day.spent+=p;(ING[k]?S.ing:S.st)[k]+=n;save();sync();ding()}
-function pause(){menu('استراحة',[['كمل',close],['الصوت: '+Math.round(S.vol*100)+'%',()=>{S.vol=S.vol>=1?0:Math.min(1,S.vol+.2);if(master)master.gain.value=S.vol;save();pause()}],['الجرافيك: '+(S.hq?'عالي':'خفيف'),()=>{S.hq^=1;quality();save();pause()}],['حط غنية شعبي من تيليفونك ولا PC',()=>$('song').click()],['👷 العمال',workers],['القائمة الرئيسية',()=>location.reload()],['احفظ',()=>{save();say('تسجلت');close()}],['سكر المحل',closeDay,!open],['عاود من الصفر',()=>menu('متأكد؟ كلش يتمسح',[['ايه، امسح',reset]])]])}
+function pause(){menu('استراحة',[['كمل',close],['الصوت: '+Math.round(S.vol*100)+'%',()=>{S.vol=S.vol>=1?0:Math.min(1,S.vol+.2);if(master)master.gain.value=S.vol;save();pause()}],['الجرافيك: '+(S.hq?'عالي':'خفيف'),()=>{S.hq^=1;quality();save();pause()}],['حط غنية شعبي من تيليفونك ولا PC',()=>$('song').click()],['🛒 شراء',store2],['👷 العمال',workers],['القائمة الرئيسية',()=>location.reload()],['احفظ',()=>{save();say('تسجلت');close()}],['سكر المحل',closeDay,!open],['عاود من الصفر',()=>menu('متأكد؟ كلش يتمسح',[['ايه، امسح',reset]])]])}
 const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const board=()=>S.board.map((r,i)=>`<p>${i+1}. <b>${esc(r.n)}</b> ${'★'.repeat(r.stars)} ${r.s} دج</p>`).join('');
 function reset(){const{board,name,vol,hq,dur,run}=S;S=Object.assign(fresh(),{board,name,vol,hq,dur,run:run+1});day=blank();held=[];hold=null;dough.visible=false;
 ovens.forEach(o=>{if(o.food)scene.remove(o.food.m);Object.assign(o,{food:null,lit:false,panOn:false,flip:0})});save();sync();home()}
-function start(n){audio();if(mine)radioOn=true;S.dur=n;save();open=true;shut=false;plate.set('القراج');day=blank();spawn=1;dayT=n*60;yaw=0;pitch=-.22;cam.position.set(0,1.65,1.6);close();talk('!garage')}
+function start(n){audio();setTimeout(()=>{if(open&&!isGuest)morning()},1500);if(mine)radioOn=true;S.dur=n;save();open=true;shut=false;plate.set('القراج');day=blank();spawn=1;dayT=n*60;yaw=0;pitch=-.22;cam.position.set(0,1.65,1.6);close();talk('!garage')}
 const sub=(t,b,h)=>{b=b.concat([['رجوع',home]]);b.noBack=1;menu(t,b,h)};
 function settings(){sub('الإعدادات',[['الصوت: '+Math.round(S.vol*100)+'%',()=>{S.vol=S.vol>=1?0:Math.min(1,S.vol+.2);if(master)master.gain.value=S.vol;save();settings()}],['الجرافيك: '+(S.hq?'عالي':'خفيف'),()=>{S.hq^=1;quality();save();settings()}],['حط غنية شعبي',()=>$('song').click()],['عاود من الصفر',reset]])}
 /* input */
@@ -314,9 +318,9 @@ addEventListener('pointermove',e=>{if(paused)return;if(locked())return look(e.mo
 addEventListener('pointerup',e=>{if(!drag||drag.id!=e.pointerId)return;if(!locked()&&!paused&&drag.d<(TOUCH?14:6))TOUCH?tap(e.clientX,e.clientY):click();drag=null});
 addEventListener('pointercancel',()=>drag=null);
 const ray=new T.Raycaster();ray.far=4;
-function target(){ray.setFromCamera({x:0,y:0},cam);const h=ray.intersectObjects(hits,true)[0];let o=h&&h.object;while(o&&!o.userData.act)o=o.parent;return o}
+function target(){ray.setFromCamera({x:0,y:0},cam);const h=ray.intersectObjects(hits,true).find(vis);let o=h&&h.object;while(o&&!o.userData.act)o=o.parent;return o}
 function near(){return cust.filter(c=>(c.state=='wait'||c.state=='run')&&c.g.position.distanceTo(cam.position)<3.8).sort((a,b)=>a.g.position.distanceTo(cam.position)-b.g.position.distanceTo(cam.position))[0]}
-function tap(x,y){if(hold&&hold.stage=='knead')return knead();ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},cam);const h=ray.intersectObjects(hits,true)[0];let o=h&&h.object;while(o&&!o.userData.act)o=o.parent;if(o)return o.userData.act();const c=near();c&&serve(c)}
+function tap(x,y){if(hold&&hold.stage=='knead')return knead();ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},cam);const h=ray.intersectObjects(hits,true).find(vis);let o=h&&h.object;while(o&&!o.userData.act)o=o.parent;if(o)return o.userData.act();const c=near();c&&serve(c)}
 for(const b of document.querySelectorAll('#pad button')){const k=b.dataset.k,up=()=>delete keys[k];b.onpointerdown=e=>{e.preventDefault();audio();b.setPointerCapture(e.pointerId);if(!paused)keys[k]=1};b.onpointerup=b.onpointercancel=b.onlostpointercapture=up}
 $('bp').onclick=()=>{if(!paused)pause()};$('bq').onclick=()=>{if(!paused)giveBack()};$('bg').onclick=()=>{if(!paused)toggle()};
 window.back=()=>{if(!paused)pause()};document.addEventListener('visibilitychange',()=>{if(document.hidden)window.back()});
@@ -340,14 +344,14 @@ if(siz)siz.gain.value=!paused&&ovens.some(o=>o.food)?.12:0;
 ovens.forEach(o=>{o.flames.visible=o.lit;o.pan.visible=o.panOn;o.flames.scale.y=1+Math.sin(now/60+o.z)*.2});fire.intensity=ovens.some(o=>o.lit)?1+Math.sin(now/70)*.2:0;squish*=.88;dough.scale.set(1+squish*.4,.55-squish*.3,1+squish*.4);
 door.scale.y+=((open&&!shut?.04:1)-door.scale.y)*.04;
 if(music)music.gain.value=radioOn?.35:0;
-extra(dt);tick2(dt);const o=!paused&&target();let tip=msgT>0?msg:o?o.userData.tip:'';if(!tip&&!K.some(k=>S.st[k]))tip='خلاصت الكسرة! OUT OF STOCK';$('tip').hidden=!tip;$('tip').textContent=TOUCH?tip.replace('E: ','اضغط: '):tip;
+extra(dt);tick2(dt);tick3(dt);const o=!paused&&target();let tip=msgT>0?msg:o?o.userData.tip:'';if(!tip&&!K.some(k=>S.st[k]))tip='خلاصت الكسرة! OUT OF STOCK';$('tip').hidden=!tip;$('tip').textContent=TOUCH?tip.replace('E: ','اضغط: '):tip;
 const hs=`⏱ ${Math.max(0,dayT/60|0)}:${String(Math.max(0,Math.ceil(dayT)%60|0)).padStart(2,'0')} | اليوم ${S.day} | مدخول اليوم ${day.rev} دج | كسرة مباعة ${day.p+day.c+day.t+day.v} | الصندوق ${S.cash} دج | مخزون الكسرة ${K.reduce((a,k)=>a+S.st[k],0)}`;
 const h=hold?(hold.stage=='knead'?`تعجن ${hold.n}/8`:'في يدك: '+NAME[hold.type]):held.length?'في يدك: '+held.map(k=>NAME[k]).join('، '):'يديك فارغين';
 $('cash').textContent=String(day.rev).padStart(2,'0')+' DA';
 if(hs+h!=hudStr){hudStr=hs+h;$('hud').textContent=hs;$('tray').textContent=h}
 R.render(scene,cam)}
 document.head.insertAdjacentHTML('beforeend','<link rel="icon" href="'+UI.logo+'">');
-window.G={get dirts(){return dirts},workers,ytMenu2:()=>ytMenu(),models,extra,useKb,grabArm,throwAt,ytMenu,get arm(){return arm},coop,get net(){return net},get held(){return held},get guest(){return isGuest},caisse,get cust2(){return cust},toggle,get shut(){return shut},lib,cust,coins,take,useOven,ovens,place,models,useDough,knead,get hold(){return hold},S,get day(){return day},serve,cam,voice,step:t=>{dayT=t}};/* clock, dirt, broom, workers, youtube, sounds */
+window.G={get own(){return S.own},get W(){return W},hire:()=>hire(),store2:()=>store2(),usePz:()=>usePz(),get dirts(){return dirts},workers,ytMenu2:()=>ytMenu(),models,extra,useKb,grabArm,throwAt,ytMenu,get arm(){return arm},coop,get net(){return net},get held(){return held},get guest(){return isGuest},caisse,get cust2(){return cust},toggle,get shut(){return shut},lib,cust,coins,take,useOven,ovens,place,models,useDough,knead,get hold(){return hold},S,get day(){return day},serve,cam,voice,step:t=>{dayT=t}};/* clock, dirt, broom, workers, youtube, sounds */
 S.work=S.work||{};
 const broomM=prop('broom',.4,1.4,.25,1.9,0,2.9);zone(broomM,()=>grabArm('broom'),'E: المكنسة');solid(1.9,2.9,.4,.3);
 const dirts=[],dirtM=new T.MeshBasicMaterial({color:'#4a341c',transparent:true,opacity:.75,depthWrite:false});let did=0,dirtT=6;
@@ -357,9 +361,7 @@ const HIRE={k:[2000,'عامل يطيب الكسرة كي تخلاص'],g:[2000,'�
 function workers(){menu('العمال (لليوم)',Object.entries(HIRE).map(([k,[p,t]])=>[t+(S.work[k]?' ✔':` · ${p} دج`),()=>{if(S.work[k]||S.cash<p)return;S.cash-=p;if(open)day.spent+=p;S.work[k]=1;save();workers()},!!S.work[k]||S.cash<p]),`<p>عندك <b>${S.cash}</b> دج</p>`)}
 let wk=0,wg=0,ws=0,runSrc=null;
 function chores(dt){if((dirtT-=dt)<0){dirtT=rnd(7,12);if(dirts.length<14)addDirt(rnd(-2,1.8),Math.random()<.5?rnd(-2.7,-1.5):rnd(.8,2.3))}
-if(S.work.s&&(ws+=dt)>4){ws=0;dirts[0]&&sweep(dirts[0].userData0)}
-if(S.work.k&&(wk+=dt)>7){wk=0;const k=K.find(k=>!S.st[k]&&need(k).every(i=>S.ing[i]>0));if(k){need(k).forEach(i=>S.ing[i]--);S.st[k]+=2;sync();say('العامل طيّب '+NAME[k])}}
-if(S.work.g&&!S.st.g&&S.ing.chick>0&&S.ing.oil>=4){if((wg+=dt)>10){wg=0;S.ing.chick--;S.ing.oil-=4;S.st.g=8;sync();say('العامل طيّب القرنطيطة')}}else wg=0}
+}
 function tick2(dt){if(open&&!isGuest&&!paused)chores(dt);
 ktray.visible=!((hold&&hold.type=='kt')||kb.on||kb.ready);
 const r=cust.some(c=>(c.state=='run'||c.state=='kick')&&c.path.length)&&!paused;
@@ -378,14 +380,79 @@ const ICON={j:svg('<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14M15 6v14"/>
 let quick=false;
 function home(){const nm=()=>{S.name=$('nm').value.trim()||'لاعب';save()};
 const pick=()=>{const l=[2,5,10].map(n=>[n==2?'دقيقتين':n+' دقائق',()=>start(n)]);l.push(['رجوع',home]);l.noBack=1;menu('شحال يدوم النهار؟',l)};
-const h=[];h.noBack=1;menu('',h,`<img src="${UI.logo}" alt="" style="width:min(120px,20vh)"><p dir="ltr" style="font-weight:800">kessra dz by younes</p><input id="nm" maxlength="16" placeholder="اكتب اسمك" value="${esc(S.name)}" style="width:80%;padding:8px;font:inherit;text-align:center"><div class="tiles">${[['j','الرحلة','اليوم '+S.day],['q','لعب سريع','يوم واحد'],['o','مع صاحبك','أونلاين'],['w','العمال',S.cash+' دج'],['s','الإعدادات',''],['x','خروج','']].map(([k,t,d])=>`<button data-t="${k}">${ICON[k]}<b>${t}</b><small>${d}</small></button>`).join('')}</div>${board()}`);
-const go={j:pick,q:()=>{save();quick=true;const{name,vol,hq,board}=S;S=Object.assign(fresh(),{name,vol,hq,board,work:{}});sync();pick()},o:coop,w:workers,s:settings,x:()=>{if(window.App)return App.exit();if(/Electron/.test(navigator.userAgent))return window.close();say('تقدمك محفوظ، سكر الصفحة')}};
+const h=[];h.noBack=1;menu('',h,`<img src="${UI.logo}" alt="" style="width:min(120px,20vh)"><p dir="ltr" style="font-weight:800">kessra dz by younes</p><input id="nm" maxlength="16" placeholder="اكتب اسمك" value="${esc(S.name)}" style="width:80%;padding:8px;font:inherit;text-align:center"><div class="tiles">${[['j','الرحلة','اليوم '+S.day],['q','لعب سريع','يوم واحد'],['o','مع صاحبك','أونلاين'],['b','شراء',S.cash+' دج'],['w','العمال',S.staff?wage()+' دج/يوم':''],['s','الإعدادات',''],['x','خروج','']].map(([k,t,d])=>`<button data-t="${k}">${ICON[k]}<b>${t}</b><small>${d}</small></button>`).join('')}</div>${board()}`);
+const go={j:pick,q:()=>{save();quick=true;const{name,vol,hq,board}=S;S=Object.assign(fresh(),{name,vol,hq,board,work:{}});sync();pick()},o:coop,b:store2,w:workers,s:settings,x:()=>{if(window.App)return App.exit();if(/Electron/.test(navigator.userAgent))return window.close();say('تقدمك محفوظ، سكر الصفحة')}};
 for(const e of $('box').querySelectorAll('[data-t]'))e.onclick=()=>{audio();nm();go[e.dataset.t]()}}
-function closeDay(){giveBack();cust.forEach(c=>{if(c.state=='pay')collect(c.sum);else if(c.state=='change'){const d=c.paid-c.sum;S.cash-=d;S.total-=d;day.rev-=d}});[...cust].forEach(drop);coins.slice().forEach(o=>{scene.remove(o);hits.splice(hits.indexOf(o),1)});coins.length=0;[...dirts].forEach(d=>sweep(d.userData0));open=false;
+function closeDay(){if(W){talk('!w_q')}fire2();pb={on:0,t:0};giveBack();cust.forEach(c=>{if(c.state=='pay')collect(c.sum);else if(c.state=='change'){const d=c.paid-c.sum;S.cash-=d;S.total-=d;day.rev-=d}});[...cust].forEach(drop);coins.slice().forEach(o=>{scene.remove(o);hits.splice(hits.indexOf(o),1)});coins.length=0;[...dirts].forEach(d=>sweep(d.userData0));open=false;
 const n=day.served+day.angry,stars=n?Math.max(1,Math.round(5*day.served/n)):1,d=S.day;
 S.board=S.board.filter(r=>r.id!==S.run);S.board.push({id:S.run,n:S.name,s:S.total,stars,d});S.board.sort((a,b)=>b.s-a.s);S.board.length=Math.min(5,S.board.length);S.day++;S.work={};save();
 const b=quick?[['القائمة',()=>location.reload()]]:[['اليوم الموالي',home],['عاود رحلة جديدة',reset]];b.noBack=1;
 menu((quick?'لعب سريع ':'حساب اليوم '+d+' ')+'★'.repeat(stars),b,`<p>مدخول اليوم: <b>${day.rev} دج</b>، المصاريف: ${day.spent} دج</p><p>زبائن فرحانين: ${day.served}، زعفانين: ${day.angry}، هربو بـ ${day.lost} دج</p><p>الصندوق: <b>${S.cash} دج</b></p>${quick?'':'<p>تسجلت الرحلة ✔</p>'}<h3>الترتيب</h3>${board()}`)}
+/* progression, new food, fridge, worker */
+const vis=h=>{for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true};
+const NEW={pz:['مربع بيتزا',50],om:['فريطة أومليت',100],so:['صودا',60],wa:['قارورة ماء',30],co:['كولا',80]};
+for(const k in NEW){NAME[k]=NEW[k][0];PRICE[k]=NEW[k][1]}
+Object.assign(ING,{egg:'بيض',potato:'بطاطا'});Object.assign(LIST,{egg:[30,450,'طبق 30'],potato:[10,120,'10 حبات'],so:[6,240,'6 علب'],wa:[6,120,'6 قارورات'],co:[6,360,'6 قارورات']});
+const UP={st2:[3000,'موقد وطجين ثاني','u_st'],st3:[5000,'موقد وطجين ثالث','u_st'],kar:[6000,'فرن وصينية القرنطيطة','karan'],piz:[8000,'فرن وصينية البيتزا','u_piz'],om:[2000,'البيض والبطاطا (فريطة)','omel'],fridge:[7000,'ثلاجة المشروبات','sharbat'],tv:[4000,'تلفزيون','u_tv'],radio:[1500,'راديو','🎵']};
+const need2={so:'fridge',wa:'fridge',co:'fridge',egg:'om',potato:'om',chick:'kar',bread:'kar',g:'kar',pz:'piz',om:'om'},avail=k=>!need2[k]||!!S.own[need2[k]];
+function init(s){s.own=s.own||{};for(const k of['pz','om'])s.st[k]??=0;for(const k of['so','wa','co'])s.st[k]??=FULL?6:0;s.ing.egg??=FULL?30:0;s.ing.potato??=FULL?20:0;s.raise??=0;
+if(FULL){for(const k in UP)s.own[k]=1;if(!s.full){s.full=1;s.cash=20000;s.st.pz=12;s.st.g=8;s.st.om=3}}else if(!s.own.kar)s.st.g=0;return s}
+const f0=fresh;fresh=()=>init(f0());init(S);
+const tx=k=>{const t=new T.TextureLoader().load(UI[k]);t.encoding=T.sRGBEncoding;return t};
+const OMT=tx('omel'),PZT=tx('pizza');
+const grp=(x,y,z)=>{const g=new T.Group();g.position.set(x,y,z);scene.add(g);return g};
+/* pizza */
+const pzT=grp(-2.62,.9,1.23);box(.46,.015,.62,dark,0,.008,0,pzT);for(const s of[-.23,.23])box(.015,.05,.62,dark,s,.03,0,pzT);for(const s of[-.31,.31])box(.46,.05,.015,dark,0,.03,s,pzT);
+const pzM=mat('#fff',{map:PZT}),crustM=mat('#d9a755');
+const slices=[...Array(12)].map((_,i)=>{const w=.14,d=.145,x=(i%3-1)*w,z=((i/3|0)-1.5)*d,g=new T.BoxGeometry(w-.004,.032,d-.004),p=g.attributes.position,u=g.attributes.uv;for(let v=8;v<12;v++)u.setXY(v,(p.getX(v)+x)/.42+.5,.5-(p.getZ(v)+z)/.58);return mesh(g,[crustM,crustM,pzM,crustM,crustM,crustM],x,.033,z,pzT)});
+zone(pzT,()=>take('pz'),'E: مربع بيتزا');
+const pzOv=grp(1.2,0,3.18);pzOv.rotation.y=Math.PI;prop('cab',.9,.8,.6,0,0,0,0,pzOv);prop('wallov',.8,.7,.55,0,.8,0,0,pzOv);const pzTag=label('فرن البيتزا',1.2,1.75,3.05,.4);solid(1.2,3.18,.9,.5);
+let pb={on:0,t:0};function usePz(){if(pb.on)return say('مازالت تطيب');if(S.st.pz>0)return say('الصينية مازالت فيها');if(S.ing.flour<1||S.ing.oil<2||S.ing.tomato<2)return say('ناقصك: فرينة، زيت ولا طماطم');S.ing.flour--;S.ing.oil-=2;S.ing.tomato-=2;pb={on:1,t:0};thud(200,.3);save()}
+zone(pzOv,()=>usePz(),'E: فرن البيتزا');
+/* eggs, potatoes, omelettes */
+const eggC=grp(-2.25,0,3.05);prop('cab',.65,.85,.55,0,0,0,Math.PI,eggC);box(.5,.03,.42,'#7d6bb5',0,.85,0,eggC);const eggM=mat('#d8935c',{roughness:.5});
+const eggs=[...Array(30)].map((_,i)=>{const e=mesh(new T.SphereGeometry(.033,14,10),eggM,(i%6-2.5)*.078,.9,((i/6|0)-2)*.078,eggC);e.scale.y=1.25;return e});solid(-2.25,3.05,.65,.5);
+const omS=grp(-1.75,0,2.55);prop('wtab',.45,.75,.45,0,0,0,0,omS);const omPl=grp(-1.75,.76,2.55);zone(omPl,()=>take('om'),'E: فريطة');zone(omS,()=>take('om'),'E: فريطة');solid(-1.75,2.55,.45,.45);
+const crate=grp(-.85,0,2.6),gm=mat('#1d7a43');box(.55,.04,.4,gm,0,.05,0,crate);for(const y of[.14,.24]){for(const s of[-.27,.27])box(.025,.06,.4,gm,s,y,0,crate);for(const s of[-.2,.2])box(.55,.06,.025,gm,0,y,s,crate)}solid(-.85,2.6,.55,.4);
+const pots=[...Array(18)].map((_,i)=>prop('potato',.15,.09,.1,(i%4-1.5)*.125,.07+(i/8|0)*.075,((i%8)/4|0)*.15-.08,i*1.7,crate));
+/* fridge */
+const frz=grp(-1.3,0,3.18);frz.rotation.y=Math.PI;prop('freezer',1.0,.85,.6,0,0,0,0,frz);solid(-1.3,3.18,1.0,.55);
+const drinks={};[['so','can',.085,.14,.3],['wa','water',.085,.27,0],['co','cola',.095,.3,-.3]].forEach(([k,m,w,h,x])=>{const g=new T.Group();g.position.set(x,.85,0);frz.add(g);drinks[k]=[...Array(6)].map((_,i)=>prop(m,w,h,w,(i%2-.5)*.11,0,(i/2|0)*.14-.14,0,g));zone(g,()=>take(k),'E: '+NAME[k])});
+/* extended item models */
+const k0=kesra;kesra=(type,p)=>{if(type!='om')return k0(type,p);const g=new T.Group(),m=mat('#fff',{map:OMT});mesh(new T.CylinderGeometry(.2,.19,.035,32),[mat('#e8c65a'),m,m],0,0,0,g);g.userData.m=m;p.add(g);return g};
+const i0=item;item=(k,p)=>{if(k=='om')return kesra('om',p);const u=new T.Group();if(k=='pz'){p.add(u);box(.14,.03,.14,pzM,0,0,0,u);return u}const d={so:['can',.08,.14],wa:['water',.08,.27],co:['cola',.09,.3]}[k];if(d){p.add(u);prop(d[0],d[1],d[2],d[1],0,0,0,0,u);return u}return i0(k,p)};
+/* lock what is not bought */
+const kTag=()=>[kov,ktray,...loaves,kbTag];
+function gate(){const o=S.own,on=(v,...a)=>a.forEach(x=>x&&(x.visible=!!v));
+[1,2].forEach(i=>on(o['st'+(i+1)],ovens[i].g,ovens[i].tag));on(o.kar,kov,kbTag,...loaves);ktray.visible=!!o.kar&&!((hold&&hold.type=='kt')||kb.on||kb.ready);on(o.piz,pzT,pzOv,pzTag);on(o.om,eggC,omS,omPl,crate);on(o.fridge,frz);on(o.tv,...tvG);on(o.radio,radio);if(!o.radio)radioOn=false;
+slices.forEach((s,i)=>s.visible=i<S.st.pz);eggs.forEach((e,i)=>e.visible=i<S.ing.egg);pots.forEach((p,i)=>p.visible=i<S.ing.potato);for(const k in drinks)drinks[k].forEach((d,i)=>d.visible=i<S.st[k]);
+while(omPl.children.length>Math.min(S.st.om,5))omPl.remove(omPl.children[omPl.children.length-1]);while(omPl.children.length<Math.min(S.st.om,5)){const n=omPl.children.length;kesra('om',omPl).position.y=n*.04}}
+const dm0=startDough;startDough=k=>{if(k!='om')return dm0(k);if(S.ing.egg<3||S.ing.potato<2)return say('ناقصك 3 بيض و 2 بطاطا');S.ing.egg-=3;S.ing.potato-=2;hold={type:'om',stage:'raw'};showHand();say('ديها للموقد');close()};
+const ud0=useDough;useDough=()=>{if(hold||held.length||!S.own.om)return ud0();menu('واش تخدم؟',[['🍞 كسرة',ud0],['🍳 فريطة أومليت (3 بيض + 2 بطاطا)',()=>startDough('om')]])};
+/* upgrades shop */
+function store2(){menu('شراء: '+S.cash+' دج',[],'<div class="grid">'+Object.entries(UP).map(([k,[p,t,ic]])=>`<button data-u="${k}" ${S.own[k]||S.cash<p||(k=='st3'&&!S.own.st2)?'disabled':''}>${UI[ic]?`<img src="${UI[ic]}" alt="">`:`<b style="font-size:34px">${ic.length<4?ic:'🧊'}</b>`}<b>${t}</b><span>${S.own[k]?'✔ عندك':p+' دج'}</span></button>`).join('')+'</div>');
+for(const e of $('box').querySelectorAll('[data-u]'))e.onclick=()=>{const k=e.dataset.u;S.cash-=UP[k][0];S.own[k]=1;save();gate();ding();store2()}}
+/* worker */
+const JOBS={s:[1000,'يكنس','s'],k:[1500,'يطيّب الكسرة','k'],kg:[2000,'كسرة + قرنطيطة','kg'],all:[2000,'كسرة + قرنطيطة + بيتزا','kgp']};
+const wage=()=>S.staff?JOBS[S.staff][0]+S.raise:0;
+workers=()=>menu('العمال',Object.entries(JOBS).map(([k,[p,t]])=>[(S.staff==k?'✔ ':'')+t+' · '+(p+(S.staff==k?S.raise:0))+' دج في اليوم',()=>{if(S.staff==k)return;if(S.cash<p)return say('ما عندكش الراتب'),close();S.staff=k;S.raise=0;save();if(open){S.cash-=p;day.spent+=p;hire()}workers()},S.staff!=k&&S.cash<p]).concat(S.staff?[['سرّح العامل',()=>{S.staff=null;S.raise=0;fire2();save();workers()}]]:[]),'<p>الراتب يتخلص كل صباح. إذا ما كفاتش الدراهم ما يجيش.</p>');
+let W=null,raiseT=0;
+function fire2(){if(!W)return;scene.remove(W.g);const i=hits.indexOf(W.g);i>=0&&hits.splice(i,1);W=null;$('ask').hidden=true}
+function hire(){fire2();const c=makeChar(6,1.72);if(!c)return;c.g.position.set(1.6,0,-1.3);W=Object.assign(c,{job:JOBS[S.staff][2],path:[],task:null,t:0,sit:false});zone(c.g,()=>{W.sit=!W.sit;W.task=null;talk('!w_ok');if(W.sit){W.path=[[-1.6,-1.6],[SEATS[1][0],SEATS[1][1]]];say('اجلس!')}else{W.path=[[1.6,-1.3]];say('ارجع تخدم')}},'E: اجلس / اخدم');raiseT=rnd(35,80)}
+function morning(){if(!S.staff)return;const w=wage();if(S.cash<w){say('العامل ما جاش، ما كفاش الراتب');return}S.cash-=w;day.spent+=w;hire();talk('w_ok')}
+function jobs(){const j=W.job;if(j.includes('k')){const k=K.find(k=>!S.st[k]&&need(k).every(i=>S.ing[i]>0));if(k)return{at:[2.05,.65],time:7,run:()=>{if(need(k).every(i=>S.ing[i]>0)){need(k).forEach(i=>S.ing[i]--);S.st[k]+=2}},fire:1}}
+if(j.includes('g')&&S.own.kar&&!S.st.g&&!kb.on&&!kb.ready&&S.ing.chick>0&&S.ing.oil>=4)return{at:[0,2.65],time:9,run:()=>{S.ing.chick--;S.ing.oil-=4;S.st.g=8}};
+if(j.includes('p')&&S.own.piz&&!S.st.pz&&!pb.on&&S.ing.flour>0&&S.ing.oil>=2&&S.ing.tomato>=2)return{at:[1.2,2.65],time:9,run:()=>{S.ing.flour--;S.ing.oil-=2;S.ing.tomato-=2;S.st.pz=12}};
+if(j.includes('s')&&dirts[0]){const o=dirts[0];return{at:[o.position.x,o.position.z],time:1.5,run:()=>sweep(o.userData0)}}}
+function workTick(dt){if(!W)return;W.mix&&W.mix.update(dt);const p=W.g.position;
+if(W.path.length){const[x,z]=W.path[0],dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),sp=1.6*dt;W.g.rotation.y=Math.atan2(dx,dz);anim(W,'walk');if(d<=sp){p.set(x,0,z);W.path.shift()}else{p.x+=dx/d*sp;p.z+=dz/d*sp}return}
+if(W.sit){W.g.rotation.y=SEATS[1][2];return anim(W,'sit')}
+if(!W.task){anim(W,'talk');if((W.t-=dt)<=0){W.t=2;const t=jobs();if(t){W.task=t;t.left=t.time;W.path=[[t.at[0]*.8,t.at[1]],t.at]}}}
+else{anim(W,'type');W.g.rotation.y=Math.PI/2;if(W.task.fire){ovens[0].lit=ovens[0].panOn=true}if((W.task.left-=dt)<=0){W.task.run();W.task=null;sync();save();talk('w_done')}}
+if((raiseT-=dt)<=0&&raiseT>-100){raiseT=-999;talk('!w_raise');$('ask').hidden=false;setTimeout(()=>$('ask').hidden=true,15000)}}
+for(const b of document.querySelectorAll('#ask button'))b.onclick=()=>{const v=+b.dataset.r;S.raise+=v;save();$('ask').hidden=true;say(v?'زدتلو '+v+' دج':'ماكاش زيادة');v&&talk('!w_ok')};
+function tick3(dt){gate();const live=open&&!paused;if(live&&!isGuest){workTick(dt);if(pb.on&&(pb.t+=dt)>=14){pb.on=0;S.st.pz=12;save();say('البيتزا طابت')}}
+pzTag.set(pb.on?'تطيب '+Math.ceil(14-pb.t):'فرن البيتزا');$('buy').hidden=open}
 /* online co-op: host simulates, guest sends actions */
 let net=null,isGuest=false,nid=0,g2={held:[],hold:null},sfx=[],lastS='',seenG=0,waiting=false,friend=null;
 const send=m=>{try{net&&net.open&&net.send(m)}catch(e){}};
